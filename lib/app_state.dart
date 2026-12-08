@@ -78,6 +78,18 @@ class AppState {
   PurchaseType purchaseType = PurchaseType.none;
   DateTime? purchaseDate;
 
+  /// True when access came from an instructor's redeem code (see
+  /// RedeemCodeService) instead of an in-app purchase.
+  bool isRedeemedAccess = false;
+
+  /// Access length in days a redeem code granted (30 or 60). null = a
+  /// lifetime code or a regular purchase.
+  int? redeemAccessDays;
+
+  int get _accessDays => (isRedeemedAccess && redeemAccessDays != null)
+      ? redeemAccessDays!
+      : (purchaseType == PurchaseType.sevenDay ? 7 : 14);
+
   bool get hasFullAccess => hasUnlockedApp;
   bool get hasUpgraded => hasUnlockedApp;
   bool get isLifetime => purchaseType == PurchaseType.lifetime;
@@ -88,15 +100,13 @@ class AppState {
 
   bool get isExpired {
     if (!isTimeLimited || purchaseDate == null) return false;
-    final days = purchaseType == PurchaseType.sevenDay ? 7 : 14;
-    final expiry = purchaseDate!.add(Duration(days: days));
+    final expiry = purchaseDate!.add(Duration(days: _accessDays));
     return DateTime.now().isAfter(expiry);
   }
 
   int? get daysRemaining {
     if (!isTimeLimited || purchaseDate == null) return null;
-    final days = purchaseType == PurchaseType.sevenDay ? 7 : 14;
-    final expiry = purchaseDate!.add(Duration(days: days));
+    final expiry = purchaseDate!.add(Duration(days: _accessDays));
     final remaining = expiry.difference(DateTime.now()).inDays;
     return remaining < 0 ? 0 : remaining;
   }
@@ -368,12 +378,16 @@ class AppState {
     final savedHasUnlocked = hasUnlockedApp;
     final savedPurchaseType = purchaseType;
     final savedPurchaseDate = purchaseDate;
+    final savedIsRedeemedAccess = isRedeemedAccess;
+    final savedRedeemAccessDays = redeemAccessDays;
 
     userName = '';
     hasSeenIntro = false;
     hasUnlockedApp = false;
     purchaseType = PurchaseType.none;
     purchaseDate = null;
+    isRedeemedAccess = false;
+    redeemAccessDays = null;
     readinessScore = 0;
     readinessCoachMessage =
         'Take the diagnostic assessment to start building your readiness score.';
@@ -399,6 +413,8 @@ class AppState {
     hasUnlockedApp = savedHasUnlocked;
     purchaseType = savedPurchaseType;
     purchaseDate = savedPurchaseDate;
+    isRedeemedAccess = savedIsRedeemedAccess;
+    redeemAccessDays = savedRedeemAccessDays;
   }
 
   Map<String, dynamic> toJson() => {
@@ -408,6 +424,8 @@ class AppState {
     'hasUnlockedApp': hasUnlockedApp,
     'purchaseType': purchaseType.name,
     'purchaseDate': purchaseDate?.toIso8601String(),
+    'isRedeemedAccess': isRedeemedAccess,
+    'redeemAccessDays': redeemAccessDays,
     'readinessScore': readinessScore,
     'readinessCoachMessage': readinessCoachMessage,
     'readinessCheerMessage': readinessCheerMessage,
@@ -439,6 +457,8 @@ class AppState {
     userName = json['userName'] ?? '';
     hasSeenIntro = json['hasSeenIntro'] ?? false;
     hasUnlockedApp = json['hasUnlockedApp'] ?? false;
+    isRedeemedAccess = json['isRedeemedAccess'] ?? false;
+    redeemAccessDays = json['redeemAccessDays'] as int?;
     purchaseType = PurchaseType.values.firstWhere(
       (e) => e.name == (json['purchaseType'] ?? 'none'),
       orElse: () => PurchaseType.none,

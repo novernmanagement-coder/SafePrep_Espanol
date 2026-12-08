@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants.dart';
 import '../mixpanel_service.dart';
 import '../iap_service.dart';
+import '../redeem_code_service.dart';
 import '../fsme_popup.dart';
 import '../dashboard_page.dart';
 import '../rapid_fire_limited_intro.dart';
@@ -128,6 +129,130 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
         );
       }
     }
+  }
+
+  /// Para quien recibió un código de su instructor en vez de comprar
+  /// dentro de la app. Ver RedeemCodeService.
+  Future<void> _showRedeemDialog() async {
+    MixpanelService.instance.track(
+      'SpOn_Pay_RedeemOpened',
+      properties: {'app_name': 'ES'},
+    );
+    final controller = TextEditingController();
+    String? errorText;
+    var redeeming = false;
+
+    final redeemed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          Future<void> submit() async {
+            setDialogState(() {
+              errorText = null;
+              redeeming = true;
+            });
+            final result = await RedeemCodeService.redeem(controller.text);
+            if (!dialogContext.mounted) return;
+            if (result == RedeemResult.success) {
+              Navigator.of(dialogContext).pop(true);
+              return;
+            }
+            setDialogState(() {
+              redeeming = false;
+              errorText = switch (result) {
+                RedeemResult.expired =>
+                  'Ese código venció. Pídele uno nuevo a tu instructor.',
+                RedeemResult.alreadyRedeemed => 'Ese código ya fue canjeado.',
+                _ => 'Ese código no funcionó. Revísalo e inténtalo de nuevo.',
+              };
+            });
+          }
+
+          return PopScope(
+            canPop: !redeeming,
+            child: AlertDialog(
+              backgroundColor: _darkBg,
+              title: const Text(
+                'Canjear un código',
+                style: TextStyle(color: _softWhite),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '¿Tu instructor te dio un código? Escríbelo aquí.',
+                    style: TextStyle(
+                      color: _softWhite.withValues(alpha: 0.7),
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: controller,
+                    autofocus: true,
+                    enabled: !redeeming,
+                    keyboardType: TextInputType.number,
+                    style: const TextStyle(color: _softWhite, fontSize: 18),
+                    decoration: InputDecoration(
+                      hintText: '12345678',
+                      hintStyle: TextStyle(
+                        color: _softWhite.withValues(alpha: 0.3),
+                      ),
+                      errorText: errorText,
+                      errorMaxLines: 3,
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: _gold),
+                      ),
+                      focusedBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: _gold, width: 2),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: redeeming
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(false),
+                  child: Text(
+                    'Cancelar',
+                    style: TextStyle(color: _softWhite.withValues(alpha: 0.6)),
+                  ),
+                ),
+                TextButton(
+                  onPressed: redeeming ? null : submit,
+                  child: redeeming
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: _gold,
+                          ),
+                        )
+                      : const Text(
+                          'Canjear',
+                          style: TextStyle(
+                            color: _gold,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+
+    if (redeemed != true || !mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const DashboardPage()),
+      (_) => false,
+    );
   }
 
   void _showMeMore() {
@@ -267,6 +392,22 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: _gold,
+                    ),
+                  ),
+                ),
+              ),
+
+              GestureDetector(
+                onTap: _showRedeemDialog,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    '¿Tienes un código de tu instructor? Canjéalo',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: _softWhite.withValues(alpha: 0.6),
                     ),
                   ),
                 ),

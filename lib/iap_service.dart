@@ -194,6 +194,9 @@ class IAPService {
 
     state.hasUnlockedApp = true;
     state.purchaseDate = DateTime.now();
+    // Una compra real reemplaza cualquier acceso por código.
+    state.isRedeemedAccess = false;
+    state.redeemAccessDays = null;
 
     if (purchase.productID == kProductSevenDay) {
       state.purchaseType = PurchaseType.sevenDay;
