@@ -10,13 +10,13 @@ ID,Type,Category,Content,MustHave
 9,Trampa,General,"El examen ofrece ""continuar trabajando con guantes"" como distractor cuando un manipulador está enfermo. Los guantes no hacen seguro trabajar a un manipulador enfermo.",0
 10,Trampa,General,No confundas limpiar con sanitizar. El examen los trata como dos pasos completamente separados. Limpiar solo nunca es suficiente para superficies de contacto con alimentos.,0
 11,AidaMemoria,General,Para las temperaturas de cocción recuerda la frase Aves Molida Entera — 165 155 145. Cada paso hacia abajo es 10 grados.,0
-12,AidaMemoria,General,"Para recordar las 5 enfermedades de notificación obligatoria piensa en: Norovirus, Hepatitis A, Salmonella, Shigella y E. coli O157:H7.",0
+12,AidaMemoria,General,"Para recordar las seis enfermedades de notificación obligatoria: Norovirus, Hepatitis A, Shigella, E. coli, Salmonella Typhi y Salmonella no tifoidea.",0
 13,Escenario,General,He entrado a cocinas donde el gerente pensaba que el alimento era seguro porque se veía y olía bien. Los patógenos son invisibles e inodoros. La apariencia no significa nada.,0
 14,Escenario,General,Una de las fallas de inspección más comunes que he visto es un lavamanos bloqueado por una cubeta o un balde. Mantén ese lavamanos despejado cada minuto del día.,0
 15,Consejo,Time & Temperature,"Cuando una pregunta sea sobre enfriamiento, piensa siempre en dos etapas — 135 a 70 en 2 horas, luego 70 a 41 en 4 horas más. Escríbelo en tu papel borrador antes del examen.",0
 16,Consejo,Time & Temperature,Mantenimiento caliente es 135 y más. Mantenimiento frío es 41 y menos. La zona de peligro es todo lo que está en medio. Esos tres números anclan casi todas las preguntas de tiempo y temperatura.,1
 17,Consejo,Time & Temperature,La temperatura de recalentamiento siempre es 165 sin importar la temperatura original de cocción. No dejes que el examen te confunda con la temperatura de cocción original.,0
-18,Trampa,Time & Temperature,El examen ofrecerá 165°F como respuesta correcta para la temperatura de cocción de carne molida. No lo es. La carne molida es 155°F por 15 segundos. 165 es para aves y artículos rellenos.,0
+18,Trampa,Time & Temperature,El examen ofrecerá 165°F como respuesta para la temperatura de cocción de carne molida. No lo es. La carne molida es 155°F por 17 segundos. 165 es para aves y artículos rellenos.,0
 19,Trampa,Time & Temperature,El examen sugerirá remover o agregar líquido caliente al alimento que ha caído por debajo de 135°F. Ninguna es una acción correctiva aprobada. El alimento debe recalentarse a 165°F.,0
 20,Trampa,Time & Temperature,No confundas la regla de las 4 horas con la ventana de enfriamiento de 6 horas. Cuatro horas es el tiempo máximo total que los alimentos TCS pueden estar en la zona de peligro. Seis horas es específicamente para el proceso de enfriamiento.,0
 21,AidaMemoria,Time & Temperature,Recuerda el enfriamiento como 2 y 4 — 2 horas para llegar a 70 y 4 horas más para llegar a 41. Dos más cuatro es igual a seis horas en total.,0
@@ -35,7 +35,7 @@ ID,Type,Category,Content,MustHave
 34,Consejo,Personal Hygiene,Para preguntas de enfermedad y exclusión recuerda que síntomas como vómitos y diarrea siempre significan exclusión. Un dolor de garganta con fiebre puede significar solo restricción según el tipo de operación.,0
 35,Trampa,Personal Hygiene,El examen ofrecerá el sanitizante de manos como sustituto aceptable del lavado de manos después de usar el baño. Nunca es aceptable como sustituto. El sanitizante es solo un complemento.,0
 36,Trampa,Personal Hygiene,"El examen frecuentemente ofrece ""trabajar con guantes"" como solución para un manipulador enfermo. Los guantes no contienen una enfermedad transmitida por alimentos. Un manipulador enfermo debe ser excluido.",0
-37,AidaMemoria,Personal Hygiene,"Para las cinco enfermedades de notificación obligatoria recuerda el acrónimo SHEEN — Salmonella Typhi, Hepatitis A, E. coli O157:H7, Norovirus. La quinta es Shigella.",0
+37,AidaMemoria,Personal Hygiene,"Para las seis enfermedades de notificación obligatoria, recuerda: Norovirus, Hepatitis A, Shigella, E. coli y los dos tipos de Salmonella, Typhi y no tifoidea.",0
 38,AidaMemoria,Personal Hygiene,"Los pasos del lavado de manos son Mojar, Jabonar, Frotar, Enjuagar, Secar. Recuerda: Muy Juiciosamente Froto Rápido Siempre.",0
 39,Escenario,Personal Hygiene,Trabajé con un manipulador que se lavaba las manos perfectamente pero luego usaba la misma toalla de papel para cerrar el grifo y secarse las manos. Siempre usa una toalla nueva para cerrar el grifo.,0
 40,Escenario,Personal Hygiene,Una falla común que veo durante las inspecciones — manipuladores usando anillos con piedras. El engaste de la piedra atrapa partículas de alimentos y bacterias que ninguna cantidad de lavado de manos puede eliminar.,0

@@ -5,9 +5,9 @@ ID,Category,Fact
 4,Time & Temperature,La ventana total de enfriamiento para alimentos TCS es de 6 horas de 135°F a 41°F.
 5,Time & Temperature,Los alimentos TCS calientes deben mantenerse a 135°F o más en todo momento.
 6,Time & Temperature,Los alimentos TCS fríos deben mantenerse a 41°F o menos en todo momento.
-7,Time & Temperature,Las aves de corral deben alcanzar una temperatura interna mínima de cocción de 165°F por 15 segundos.
-8,Time & Temperature,La carne molida debe alcanzar una temperatura interna mínima de cocción de 155°F por 15 segundos.
-9,Time & Temperature,"La carne de res entera, cerdo y mariscos deben alcanzar 145°F por 15 segundos."
+7,Time & Temperature,Las aves de corral deben alcanzar una temperatura interna mínima de cocción de 165°F por menos de 1 segundo (instantáneo).
+8,Time & Temperature,La carne molida debe alcanzar una temperatura interna mínima de cocción de 155°F por 17 segundos.
+9,Time & Temperature,"Los mariscos, filetes y chuletas deben alcanzar 145°F por 15 segundos. Los asados deben alcanzar 145°F y mantenerse a esa temperatura por 4 minutos."
 10,Time & Temperature,Todos los alimentos TCS recalentados para servicio deben alcanzar 165°F por 15 segundos.
 11,Time & Temperature,El alimento recalentado en microondas debe alcanzar 165°F y reposar tapado por 2 minutos.
 12,Time & Temperature,Las carnes rellenas y aves rellenas deben alcanzar 165°F porque el relleno contacta proteínas crudas.
@@ -31,12 +31,12 @@ ID,Category,Fact
 30,Personal Hygiene,"Las manos deben lavarse después de usar el baño, manipular carne cruda, tocarse la cara y manejar basura."
 31,Personal Hygiene,"El sanitizante de manos solo puede usarse después del lavado de manos adecuado — es un complemento, no un sustituto."
 32,Personal Hygiene,El lavado de manos debe realizarse solo en el lavamanos designado — nunca en un fregadero de preparación o de platos.
-33,Personal Hygiene,El agua para el lavado de manos debe estar a una temperatura mínima de 100°F.
+33,Personal Hygiene,El agua para el lavado de manos debe estar a una temperatura mínima de 85°F.
 34,Personal Hygiene,Las manos deben secarse con una toalla de papel de un solo uso o secador de aire después del lavado.
 35,Personal Hygiene,Un anillo de banda simple es la única joyería permitida para los manipuladores de alimentos.
 36,Personal Hygiene,"Las uñas deben mantenerse cortas, limpias y sin esmalte para evitar albergar patógenos."
 37,Personal Hygiene,Un manipulador de alimentos con vómitos o diarrea debe ser excluido de la operación de inmediato.
-38,Personal Hygiene,"Las cinco enfermedades de notificación obligatoria en el servicio de alimentos son Norovirus, Hepatitis A, Salmonella Typhi, Shigella y E. coli O157:H7."
+38,Personal Hygiene,"Las seis enfermedades de notificación obligatoria son Norovirus, Hepatitis A, Shigella, E. coli, Salmonella Typhi y Salmonella no tifoidea."
 39,Personal Hygiene,La ictericia es un síntoma de Hepatitis A y requiere exclusión inmediata y notificación a la autoridad regulatoria.
 40,Personal Hygiene,Una herida infectada en la mano debe cubrirse con un vendaje y protegerse con un guante de un solo uso.
 41,Personal Hygiene,Los manipuladores de alimentos solo pueden beber en áreas de preparación de alimentos desde un recipiente tapado con pajilla.
@@ -48,7 +48,7 @@ ID,Category,Fact
 47,Receiving & Storage,"Las conservas abolladas, hinchadas, oxidadas o que gotean siempre deben rechazarse en la recepción."
 48,Receiving & Storage,Las etiquetas de mariscos deben conservarse archivadas durante 90 días desde la fecha en que se vendió el último marisco.
 49,Receiving & Storage,El método PEPS — Primero en Entrar Primero en Salir — garantiza que el stock más antiguo se use antes que el nuevo.
-50,Receiving & Storage,Los productos secos deben almacenarse al menos 15 cm del suelo para permitir la limpieza y disuadir plagas.
+50,Receiving & Storage,Los productos secos deben almacenarse al menos a 6 pulgadas (15 cm) del suelo para permitir la limpieza y disuadir plagas.
 51,Receiving & Storage,El pollo crudo debe almacenarse en el estante más bajo de cualquier refrigerador o cuarto frío.
 52,Receiving & Storage,Las frutas listas para comer y los alimentos cocinados deben almacenarse en el estante superior por encima de todas las proteínas crudas.
 53,Receiving & Storage,Los grandes cristales de hielo en alimentos congelados indican que se descongelaron y recongelaron durante el transporte y deben rechazarse.
@@ -73,7 +73,7 @@ ID,Category,Fact
 72,Cleaning & Sanitizing,La concentración del sanitizante de amonio cuaternario debe seguir las instrucciones del fabricante.
 73,Cleaning & Sanitizing,Las superficies de contacto con alimentos en uso continuo deben limpiarse y sanitizarse al menos cada 4 horas.
 74,Cleaning & Sanitizing,El equipo sanitizado siempre debe dejarse secar al aire — nunca secarse con una toalla.
-75,Cleaning & Sanitizing,Una máquina lavaplatos de alta temperatura debe alcanzar 180°F en la superficie de los platos durante el enjuague final.
+75,Cleaning & Sanitizing,"En una máquina lavaplatos de alta temperatura, el enjuague final debe estar al menos a 180°F, y la superficie de los platos debe alcanzar 160°F."
 76,Cleaning & Sanitizing,Una máquina lavaplatos de baja temperatura usa sanitizante químico y requiere un enjuague mínimo de 120°F.
 77,Cleaning & Sanitizing,Los paños para limpiar deben almacenarse en solución sanitizante entre usos — nunca en agua simple.
 78,Cleaning & Sanitizing,Las tiras reactivas deben usarse para verificar la concentración del sanitizante — siempre verificar primero la fecha de vencimiento.
@@ -81,9 +81,9 @@ ID,Category,Fact
 80,Cleaning & Sanitizing,Las máquinas de hielo deben limpiarse regularmente según las instrucciones del fabricante para prevenir moho y bacterias.
 81,Facility & Equipment,Los lavamanos deben usarse solo para lavado de manos — nunca para preparar alimentos o enjuagar equipos.
 82,Facility & Equipment,"Cada lavamanos debe estar abastecido con jabón, toallas de un solo uso y un basurero en todo momento."
-83,Facility & Equipment,Un lavamanos debe proporcionar agua corriente a una temperatura mínima de 100°F.
+83,Facility & Equipment,Un lavamanos debe proporcionar agua corriente a una temperatura mínima de 85°F.
 84,Facility & Equipment,Debe colocarse un letrero recordatorio de lavado de manos en cada lavamanos.
-85,Facility & Equipment,El equipo montado en el suelo debe elevarse al menos 15 cm del suelo para permitir la limpieza debajo.
+85,Facility & Equipment,El equipo montado en el suelo debe elevarse al menos 6 pulgadas (15 cm) para permitir la limpieza debajo.
 86,Facility & Equipment,Las luminarias en las áreas de preparación de alimentos deben tener cubiertas resistentes a roturas para prevenir contaminación por vidrio.
 87,Facility & Equipment,"La iluminación adecuada en un cuarto frío permite al personal leer etiquetas, verificar fechas e identificar deterioro."
 88,Facility & Equipment,Un drenaje obstruido en un área de preparación de alimentos es un peligro inmediato para la salud — debe detenerse la preparación.
