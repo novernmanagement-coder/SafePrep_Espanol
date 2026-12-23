@@ -46,7 +46,8 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
   static const Color _darkBg = Color(0xFF0A0A0F);
   static const Color _softWhite = Color(0xFFF0EDE8);
 
-  static const String _price = '\$4.99';
+  // Always the store's own price, so a price change there shows here.
+  String get _price => IAPService.instance.sevenDayPrice;
 
   bool _purchasing = false;
 

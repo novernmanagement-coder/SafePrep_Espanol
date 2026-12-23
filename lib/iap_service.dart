@@ -261,7 +261,7 @@ class IAPService {
   }
 
   // ── Cadenas de precio ────────────────────────────────────────
-  String get sevenDayPrice => _sevenDayProduct?.price ?? '\$4.99';
+  String get sevenDayPrice => _sevenDayProduct?.price ?? '\$19.99';
   String get fourteenDayPrice => _fourteenDayProduct?.price ?? '\$8.99';
   String get unlockPrice => _unlockProduct?.price ?? '\$9.99';
 }

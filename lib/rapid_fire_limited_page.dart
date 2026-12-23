@@ -437,7 +437,7 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
 
     MixpanelService.instance.track(
       'SpOn_Purchase',
-      properties: {'app_name': 'ES', 'source': source, 'price': '\$4.99'},
+      properties: {'app_name': 'ES', 'source': source, 'price': IAPService.instance.sevenDayPrice},
     );
 
     final result = await IAPService.instance.buySevenDay();
@@ -790,9 +790,9 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
                   ),
                 ),
               ),
-              child: const Text(
-                'Desbloquea SafePrep  —  \$4.99',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              child: Text(
+                'Desbloquea SafePrep  —  ${IAPService.instance.sevenDayPrice}',
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -897,9 +897,9 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
                   ),
                 ),
               ),
-              child: const Text(
-                'Desbloquea SafePrep  —  \$4.99',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              child: Text(
+                'Desbloquea SafePrep  —  ${IAPService.instance.sevenDayPrice}',
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
           ),
