@@ -5,16 +5,17 @@ import '../mixpanel_service.dart';
 import '../iap_service.dart';
 import '../redeem_code_service.dart';
 import '../fsme_popup.dart';
-import '../dashboard_page.dart';
+import '../app_state.dart';
+import '../unlock_routing.dart';
 import '../rapid_fire_limited_intro.dart';
 import 'onboard_answers.dart';
 import 'onboard_knowledge_level.dart';
 
 /// Onboarding paywall — redesigned for the self-report funnel.
 ///
-/// One product ($4.99, 7 days full access — reuses the existing
-/// `kProductSevenDay` / 'SafePrepEspanolUnlock1Week' product, no new
-/// App Store Connect product needed). The subline and FSME's one-line
+/// One product: lifetime access (`kProductUnlockApp` /
+/// 'SafePrepEspanolUnlock' / 'android_es_unlock'), switched from the
+/// 7-day product in 1.3.1. The subline and FSME's one-line
 /// reaction both key off the knowledge level the user self-reported
 /// earlier in the funnel — copy only, never a different product or
 /// different curriculum.
@@ -27,7 +28,7 @@ import 'onboard_knowledge_level.dart';
 /// second ask, rather than a hard decline exit.
 ///
 /// Still DIVERGES from Manager on one point, a deliberate scope call:
-/// on purchase success, routes straight to [DashboardPage] instead of
+/// on purchase success, IAPService routes straight to DashboardPage instead of
 /// the FSME cluster-tour post-purchase landing — that landing page
 /// (and the rest of the FSME character system beyond the popup lines
 /// used here and in the Rapid Fire decline path) is not yet ported to
@@ -47,9 +48,10 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
   static const Color _softWhite = Color(0xFFF0EDE8);
 
   // Always the store's own price, so a price change there shows here.
-  String get _price => IAPService.instance.sevenDayPrice;
+  String get _price => IAPService.instance.unlockPrice;
 
   bool _purchasing = false;
+  bool _restoring = false;
 
   /// FSME's one-line reaction, keyed to the self-reported knowledge
   /// level.
@@ -76,6 +78,13 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
   @override
   void initState() {
     super.initState();
+    // Someone who already paid never belongs on this screen.
+    if (AppState().hasUnlockedApp && !AppState().isExpired) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => UnlockRouting.openAppIfPaid(),
+      );
+      return;
+    }
     MixpanelService.instance.track(
       'SpOn_Pay_Viewed',
       properties: {
@@ -97,7 +106,9 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
   }
 
   Future<void> _purchase() async {
-    if (_purchasing) return;
+    if (_purchasing || _restoring) return;
+    // Already paid? Straight in, never a second charge.
+    if (UnlockRouting.openAppIfPaid()) return;
     setState(() => _purchasing = true);
 
     MixpanelService.instance.track(
@@ -105,24 +116,20 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
       properties: {
         'app_name': 'ES',
         'source': 'paywall',
+        'product': 'lifetime',
         'price': _price,
         'knowledge_level':
             OnboardingAnswers.instance.knowledgeLevel?.tag ?? 'unknown',
       },
     );
 
-    final result = await IAPService.instance.buySevenDay();
+    final result = await IAPService.instance.buyUnlockApp();
 
     if (!mounted) return;
     setState(() => _purchasing = false);
 
-    if (result == IAPResult.success) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const DashboardPage()),
-        (_) => false,
-      );
-    } else if (result != IAPResult.canceled) {
+    // On success IAPService has already opened the app.
+    if (result != IAPResult.success && result != IAPResult.canceled) {
       final message = result.userMessage;
       if (message != null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -130,6 +137,39 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
         );
       }
     }
+  }
+
+  /// For someone who already paid: a new phone, a reinstall, or a payment
+  /// the app never heard back about. On success IAPService opens the app.
+  Future<void> _restorePurchases() async {
+    if (_purchasing || _restoring) return;
+    setState(() => _restoring = true);
+
+    MixpanelService.instance.track(
+      'SpOn_Pay_Restore',
+      properties: {'app_name': 'ES'},
+    );
+
+    var restored = false;
+    try {
+      restored = await IAPService.instance.restoreAndWait();
+    } catch (e) {
+      debugPrint('Restore failed: $e');
+    }
+
+    if (!mounted) return;
+    setState(() => _restoring = false);
+    if (restored) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'No encontramos una compra anterior en esta cuenta. '
+          'Si ya pagaste, escríbenos a info@foodsafetymadeeasy.com.',
+        ),
+        behavior: SnackBarBehavior.floating,
+        duration: Duration(seconds: 8),
+      ),
+    );
   }
 
   /// Para quien recibió un código de su instructor en vez de comprar
@@ -249,11 +289,7 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
     );
 
     if (redeemed != true || !mounted) return;
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const DashboardPage()),
-      (_) => false,
-    );
+    UnlockRouting.openApp();
   }
 
   void _showMeMore() {
@@ -368,7 +404,7 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
                               ),
                             ),
                             Text(
-                              'Acceso completo por 7 días. Sin límites.',
+                              'Pago único. Acceso de por vida.',
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w400,
@@ -393,6 +429,22 @@ class _OnboardPaywallState extends State<OnboardPaywall> {
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: _gold,
+                    ),
+                  ),
+                ),
+              ),
+
+              GestureDetector(
+                onTap: _restoring ? null : _restorePurchases,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    _restoring ? 'Buscando tu compra…' : 'Restaurar compras',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: _softWhite.withValues(alpha: 0.6),
                     ),
                   ),
                 ),

@@ -4,6 +4,7 @@ import 'app_state_persistence.dart';
 import 'csv_loader.dart';
 import 'iap_service.dart';
 import 'splash_page.dart';
+import 'unlock_routing.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +31,7 @@ class SafePrepApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'SafePrep Español',
+      navigatorKey: UnlockRouting.navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0077C8)),

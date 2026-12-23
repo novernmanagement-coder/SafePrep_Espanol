@@ -6,10 +6,10 @@ import 'constants.dart';
 import 'csv_loader.dart';
 import 'mixpanel_service.dart';
 import 'iap_service.dart';
-import 'category_study_page.dart';
+import 'unlock_routing.dart';
 import 'fsme_popup.dart';
 
-/// Limited Fuego Rápido — the $4.99 decline path's free taste.
+/// Limited Fuego Rápido — the paywall decline path's free taste.
 ///
 /// This is a SELLING PAGE that happens to be a working tool. It runs a
 /// capped version of Fuego Rápido (3 weakest categories × 5 questions
@@ -132,11 +132,6 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
   Map<String, List<QuestionModel>> _categoryDecks = {};
   Map<String, int> _categoryProgress = {};
 
-  /// The category name exactly as the question file spells it, per
-  /// internal key — used when routing into CategoryStudyPage after a
-  /// purchase, so that page finds the same questions.
-  Map<String, String> _fileCategoryNames = {};
-
   int _currentCatIndex = 0;
   bool _loaded = false;
 
@@ -250,7 +245,6 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
     final all = await QuestionLoader.loadAll(shuffle: false);
     final decks = <String, List<QuestionModel>>{};
     final progress = <String, int>{};
-    final fileNames = <String, String>{};
 
     for (final cat in weakest) {
       final questions =
@@ -258,7 +252,6 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
             ..shuffle();
       decks[cat] = questions.take(_questionsPerCategory).toList();
       progress[cat] = 0;
-      if (questions.isNotEmpty) fileNames[cat] = questions.first.category;
     }
 
     // If a preview category still comes up empty, log what the question
@@ -276,7 +269,6 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
       _categories = weakest;
       _categoryDecks = decks;
       _categoryProgress = progress;
-      _fileCategoryNames = fileNames;
       _loaded = true;
     });
 
@@ -426,37 +418,27 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
     _loadQuestion();
   }
 
-  /// Shared $4.99 unlock. Triggers the real IAP; only a VERIFIED success
-  /// opens the app (straight to the user's weakest category, matching the
-  /// post-purchase route). Cancel or failure returns to the paywall.
+  /// Shared lifetime unlock. Triggers the real IAP; only a VERIFIED success
+  /// opens the app (IAPService does that, to the dashboard). Cancel or
+  /// failure returns to the paywall.
   bool _purchasing = false;
 
   Future<void> _unlock(String source) async {
     if (_purchasing) return;
+    if (UnlockRouting.openAppIfPaid()) return;
     setState(() => _purchasing = true);
 
     MixpanelService.instance.track(
       'SpOn_Purchase',
-      properties: {'app_name': 'ES', 'source': source, 'price': IAPService.instance.sevenDayPrice},
+      properties: {'app_name': 'ES', 'product': 'lifetime', 'source': source, 'price': IAPService.instance.unlockPrice},
     );
 
-    final result = await IAPService.instance.buySevenDay();
+    final result = await IAPService.instance.buyUnlockApp();
     if (!mounted) return;
     setState(() => _purchasing = false);
 
-    if (result == IAPResult.success) {
-      // Route with the category name as the question file spells it, so
-      // CategoryStudyPage finds the same questions.
-      final first = _topCategories.first;
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (_) =>
-              CategoryStudyPage(category: _fileCategoryNames[first] ?? first),
-        ),
-        (_) => false,
-      );
-    } else {
+    // On success IAPService has already opened the app.
+    if (result != IAPResult.success) {
       // Cancel or fail → back to the paywall to decide again.
       if (Navigator.canPop(context)) Navigator.pop(context);
       final message = result.userMessage;
@@ -791,7 +773,7 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
                 ),
               ),
               child: Text(
-                'Desbloquea SafePrep  —  ${IAPService.instance.sevenDayPrice}',
+                'Desbloquea SafePrep  —  ${IAPService.instance.unlockPrice}',
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
@@ -898,7 +880,7 @@ class _RapidFireLimitedPageState extends State<RapidFireLimitedPage>
                 ),
               ),
               child: Text(
-                'Desbloquea SafePrep  —  ${IAPService.instance.sevenDayPrice}',
+                'Desbloquea SafePrep  —  ${IAPService.instance.unlockPrice}',
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),

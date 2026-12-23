@@ -6,6 +6,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'app_state.dart';
 import 'app_state_persistence.dart';
 import 'mixpanel_service.dart';
+import 'unlock_routing.dart';
 
 // ─────────────────────────────────────────────────────────────────
 // IDs de producto — deben coincidir exactamente con App Store Connect
@@ -21,13 +22,13 @@ final bool _isAndroid = defaultTargetPlatform == TargetPlatform.android;
 
 final String kProductSevenDay = _isAndroid
     ? 'android_es_sevenday'
-    : 'SafePrepEspanolUnlock1Week'; // $4.99 — 7 días
+    : 'SafePrepEspanolUnlock1Week'; // 7 días (ya no se vende en la app)
 final String kProductFourteenDay = _isAndroid
     ? 'android_es_fourteenday'
     : 'SafePrepEspanolUnlock2Week'; // $8.99 — 14 días
 final String kProductUnlockApp = _isAndroid
     ? 'android_es_unlock'
-    : 'SafePrepEspanolUnlock'; // $9.99 — vitalicio
+    : 'SafePrepEspanolUnlock'; // vitalicio — el único que vende la app
 
 // Cuánto tiempo esperará una llamada buy* a que StoreKit resuelva
 // (comprado, cancelado o con error) antes de rendirse y devolver
@@ -133,7 +134,11 @@ class IAPService {
       switch (purchase.status) {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
+          final hadAccess =
+              AppState().hasUnlockedApp && !AppState().isExpired;
           await _handleSuccess(purchase);
+          // Take them in from here, whatever screen they're on now.
+          if (!hadAccess) UnlockRouting.openAppIfPaid();
           MixpanelService.instance.track(
             'purchase_completed',
             properties: {
@@ -185,6 +190,28 @@ class IAPService {
   Future<void> _handleSuccess(PurchaseDetails purchase) async {
     final state = AppState();
 
+    // Restore can redeliver an old 7- or 14-day purchase after a lifetime
+    // one. Never let that take lifetime access away.
+    if (state.hasUnlockedApp &&
+        state.isLifetime &&
+        purchase.productID != kProductUnlockApp) {
+      return;
+    }
+
+    // A restored 7- or 14-day purchase keeps its original date, so Restore
+    // brings back whatever time is left, never a fresh week.
+    var purchaseDate = DateTime.now();
+    if (purchase.status == PurchaseStatus.restored &&
+        purchase.productID != kProductUnlockApp) {
+      final bought = _purchaseTime(purchase);
+      final days = purchase.productID == kProductSevenDay ? 7 : 14;
+      if (bought == null ||
+          DateTime.now().isAfter(bought.add(Duration(days: days)))) {
+        return;
+      }
+      purchaseDate = bought;
+    }
+
     // Limpiar el historial de prueba solo en la primera compra.
     if (!state.hasUnlockedApp) {
       state.testHistory.clear();
@@ -193,7 +220,7 @@ class IAPService {
     }
 
     state.hasUnlockedApp = true;
-    state.purchaseDate = DateTime.now();
+    state.purchaseDate = purchaseDate;
     // Una compra real reemplaza cualquier acceso por código.
     state.isRedeemedAccess = false;
     state.redeemAccessDays = null;
@@ -254,16 +281,44 @@ class IAPService {
 
   Future<IAPResult> buyUnlockApp() => _purchase(() => _unlockProduct);
 
+  // The stores send the date as either milliseconds or a date string.
+  DateTime? _purchaseTime(PurchaseDetails purchase) {
+    final raw = purchase.transactionDate;
+    if (raw == null) return null;
+    final millis = int.tryParse(raw);
+    return millis != null
+        ? DateTime.fromMillisecondsSinceEpoch(millis)
+        : DateTime.tryParse(raw);
+  }
+
   // ── Restaurar ────────────────────────────────────────────────
+  /// For the "Restaurar compras" link. Asks the store, then waits for the
+  /// purchase stream to unlock the account (which also opens the app).
+  /// Returns true if they have access afterward.
+  Future<bool> restoreAndWait({
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    bool paid() => AppState().hasUnlockedApp && !AppState().isExpired;
+    if (paid()) return true;
+    if (!_available) return false;
+    await restorePurchases();
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      if (paid()) return true;
+      await Future.delayed(const Duration(milliseconds: 300));
+    }
+    return paid();
+  }
+
   Future<void> restorePurchases() async {
     if (!_available) return;
     await _iap.restorePurchases();
   }
 
   // ── Cadenas de precio ────────────────────────────────────────
-  String get sevenDayPrice => _sevenDayProduct?.price ?? '\$19.99';
+  String get sevenDayPrice => _sevenDayProduct?.price ?? '\$4.99';
   String get fourteenDayPrice => _fourteenDayProduct?.price ?? '\$8.99';
-  String get unlockPrice => _unlockProduct?.price ?? '\$9.99';
+  String get unlockPrice => _unlockProduct?.price ?? '\$19.99';
 }
 
 // ── Enum de resultado ──────────────────────────────────────────

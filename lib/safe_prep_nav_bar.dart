@@ -96,8 +96,8 @@ class _SafePrepNavBarState extends State<SafePrepNavBar> {
     );
   }
 
-  // Unlock button only — the single first-purchase product
-  // (kProductSevenDay, a non-consumable).
+  // Unlock button only — sells lifetime (kProductUnlockApp), same as the
+  // paywall. IAPService opens the app on success.
   Future<void> _buyNow(BuildContext context) async {
     if (_purchaseInFlight) return;
     setState(() => _purchaseInFlight = true);
@@ -107,7 +107,7 @@ class _SafePrepNavBarState extends State<SafePrepNavBar> {
       properties: {'source': 'nav_bar', 'app_name': 'ES'},
     );
 
-    final result = await IAPService.instance.buySevenDay();
+    final result = await IAPService.instance.buyUnlockApp();
 
     if (!mounted) return;
     setState(() => _purchaseInFlight = false);
